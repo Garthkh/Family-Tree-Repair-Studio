@@ -1,0 +1,26 @@
+Family Tree Repair Studio — application code licence
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Original FTRS application code is licensed under the GNU General Public
+License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details, subject to applicable law.
+
+See COPYING for the complete GNU GPL version 3 licence text.
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Project licensing decision: Garth Kay-Hards, 29 December 2026.
+Scope: original FTRS application source code (.py and .java) and original
+FTRS build scripts, to the extent the project has rights to license them.
+Existing third-party notices and rights are preserved. This notice does
+not relicense separately supplied libraries, vendor database templates,
+third-party artwork, family records or research spreadsheets.
+
+Distributors must provide the matching complete Corresponding Source
+as required by the GPL, including necessary build and installation scripts,
+and respect separate licences for all included components. No public
+GitHub repository is required. Recipients may redistribute under the GPL.

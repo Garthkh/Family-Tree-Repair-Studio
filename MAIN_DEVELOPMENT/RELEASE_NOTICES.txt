@@ -1,0 +1,112 @@
+FAMILY TREE REPAIR STUDIO — RELEASE NOTICES AND LICENSING
+REV011A3Q10W | Review dated 29 December 2026
+
+PURPOSE AND STATUS
+FTRS is independently developed, inspired by the Ubuntu community.
+On 29 December 2026, Garth Kay-Hards selected the Inkscape-style
+open-source model: GNU GPL version 3 or (at the recipient's option) any
+later version (GPL-3.0-or-later) for FTRS's own application code.
+The project is open to the genealogy community; the GPL permits
+recipients to share and modify the program under its terms.
+No family-only or non-commercial restriction is imposed on GPL rights.
+No public repository is required. Provide matching complete corresponding
+source and build/installation scripts with the binary, or use another
+method permitted by GPL section 6. See COPYING and FTRS_LICENSE.txt.
+Third-party materials retain their own terms. No private family records,
+research spreadsheets or unapproved assets are licensed by this notice.
+This is not a certificate of package compliance. The final installer has
+not yet been assembled or audited.
+https://www.gnu.org/licenses/gpl-3.0.html
+https://www.gnu.org/licenses/gpl-howto.html
+https://gitlab.com/inkscape/inkscape/-/blob/master/COPYING
+
+ACKNOWLEDGEMENTS
+Original Linux Tux mascot created by Larry Ewing using GIMP. FTRS uses
+Tux-themed illustrations. Verify the provenance of each actual image,
+including operating-system logos in the switch illustration. Product
+and platform names are used for identification; no affiliation,
+sponsorship or endorsement by their owners is claimed.
+https://commons.wikimedia.org/wiki/File:Tux.jpg
+https://linuxfoundation.atlassian.net/wiki/spaces/ES/pages/160202865/Can+I+use+Tux+the+Penguin
+
+COMPONENT LICENSING — OFFICIAL REFERENCES
+Python: PSF licence and other notices in the actual Python distribution.
+https://www.python.org/doc/copyright/
+Qt for Python / PySide6 / Shiboken6 and Qt: LGPLv3 for eligible components;
+Check actual module licences and compatibility with GPLv3; retain all
+applicable third-party conditions.
+Include the actual copyright/third-party notices and GPLv3/LGPLv3 texts.
+Provide matching complete corresponding library source and applicable
+build/configuration scripts, plus practical library replacement
+instructions. Allow reverse engineering for debugging library changes.
+Use replaceable, separately installed Qt/PySide libraries and verify
+that compatible modified libraries can be loaded. One-directory packaging
+is a useful starting point, not by itself proof of compliance.
+https://www.qt.io/development/open-source-lgpl-obligations
+https://doc.qt.io/qtforpython-6/licenses.html
+https://doc.qt.io/qt-6/licensing.html
+SQLite core: public domain.
+https://www.sqlite.org/copyright.html
+MDB Tools: GPL utilities and LGPL libraries; include exact licences,
+notices and corresponding source for the Windows binaries and applicable
+bundled DLLs, build scripts and patches. Check binary distributor provenance.
+https://mdbtools.github.io/faq/
+Jackcess: Apache License 2.0; include actual LICENSE and NOTICE if supplied.
+https://jackcess.sourceforge.io/license.html
+Apache Commons Lang and Logging: Apache License 2.0; retain licence,
+NOTICE and other applicable attributions from exact JARs.
+https://commons.apache.org/proper/commons-lang/
+https://commons.apache.org/proper/commons-logging/
+openpyxl: MIT/Expat; retain copyright and licence. Include et_xmlfile and
+other dependencies if shipped, using their own exact licence files.
+https://openpyxl.readthedocs.io/en/stable/
+PyInstaller: generated executables may be distributed under the chosen
+application terms subject to dependency licences. Original unmodified
+PyInstaller does not require credit or its licence file in the generated
+bundle; different terms apply to distribution of modified PyInstaller.
+https://pyinstaller.org/en/stable/license.html
+Java: proposed distribution Eclipse Temurin OpenJDK, GPLv2 with Classpath
+Exception and other applicable notices. Verify the actual vendor, version,
+licences and matching source if bundled. If user installs Java directly,
+provide accurate prerequisite instructions instead of claiming it is bundled.
+https://adoptium.net/docs/faq/
+Inno Setup: proposed Windows installer builder; non-commercial use is
+free under its applicable terms. Check the exact compiler licence and
+any installer redistribution conditions.
+https://jrsoftware.org/inno-setup
+https://jrsoftware.org/inno-setup/donate
+
+NATIVE DATABASE TEMPLATES
+FTRS currently uses two exact verified blank databases created using
+RootsMagic and Legacy Family Tree. No express published permission for
+redistributing these particular blank files was established in the
+29 December 2026 search. This is not a finding that they are prohibited.
+Seek confirmation from each vendor or implement validated user-created
+local templates before external distribution. The current adapter checks
+exact template hashes; the latter route requires a code change and tests.
+Do not bundle genealogy data or third-party application executables.
+
+FINAL PACKAGE CHECKLIST (OUTSTANDING)
+1. Capture exact Windows build versions and hashes, package metadata,
+   PyInstaller collection inventory, all DLLs and JARs, Qt plugins and
+   transitive components. The old Q10R build is not the release baseline.
+2. Collect original LICENSE, COPYING, NOTICE and copyright files for the
+   actual versions, including Python runtime DLL dependencies. Include
+   those in THIRD_PARTY_LICENSES; preserve vendor notices unmodified.
+3. Collect matching complete corresponding source for FTRS and GPL/LGPL components
+   (including downstream changes/build scripts), under their own licences.
+   Supply alongside Setup.exe in a private source archive, or use another
+   verified licence-compliant mechanism. A general project link alone is
+   not proof of availability of the matching complete source.
+4. Include a tested guide for replacing LGPL libraries, and ensure FTRS
+   does not forbid exercise of third-party licence rights.
+5. Check native blank template permission and artwork provenance; use
+   locally generated verified templates or text-only compatibility labels
+   where necessary. Check installer compiler conditions.
+6. Include COPYING, FTRS_LICENSE.txt and RELEASE_NOTICES.txt in the
+   application resource folder so About can read the GPL and notices. Include actual third-party licences and source instructions
+   with the installer and retain the exact release materials on XIOXIA.
+7. Test the installed executable on the physical Windows laptop; verify
+   Legacy reading/writing and native application acceptance separately.
+
+No claim of complete release clearance is made by this review.
