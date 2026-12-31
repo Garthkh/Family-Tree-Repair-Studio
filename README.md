@@ -10,7 +10,7 @@ Inspired by the Ubuntu spirit of community — “I am because we are.” Friend
 
 ## Current development status
 
-**REV011A3Q10X (Gen-X) — development source preview.** This is an actively developing project, not a finished binary release. Ubuntu is the primary tested platform. Windows portable packaging has passed build-time tests in the earlier Q10W revision; packaged Windows acceptance and a security detection investigation are pending. macOS packaging and acceptance are planned. No executable is distributed in this snapshot.
+**REV011A3Q10Y2B (Gen-Y) — development source preview.** Ubuntu testing has verified the blank research environment and the new three-sheet research template. A seven-person research tree created on Ubuntu was opened in RootsMagic 11 and Legacy 10 on Windows. Packaged Windows acceptance and macOS packaging remain pending. No public executable is distributed.
 
 ## Explore the workspaces
 
@@ -30,7 +30,7 @@ Explore and assemble independent trees, detach branches, move connected groups a
 
 ### Research spreadsheet import
 
-[Download the blank research spreadsheet template](templates/FTRS_Research_Spreadsheet_Template.xlsx). The workbook includes instructions and a fictional example. Keep the `Profiles` sheet and its exact 17 headings. Existing research can be mapped into the template manually or with AI assistance; preserve uncertain evidence and never invent facts or relationships. Imported relationships require researcher review.
+[Download the blank research spreadsheet template](MAIN_DEVELOPMENT/FTRS_Research_Template.xlsx). The workbook includes Profiles, Instructions and a Fictional example. Open Blank Research Environment to work without an input database; the Sandbox Create template button exports the same blank workbook. Use it to digitise inherited handwritten charts, printed pedigrees, scans and Word or Excel family charts. Keep the `Profiles` sheet and its exact 17 headings. Existing research can be mapped into the template manually or with AI assistance; preserve uncertain evidence and never invent facts or relationships. Imported relationships require researcher review.
 
 ## Supported formats and important limits
 
@@ -60,4 +60,4 @@ Begin with a disposable GEDCOM file. Legacy reading additionally needs MDB Tools
 
 Original application source is licensed under **GPL-3.0-or-later**. See [COPYING](MAIN_DEVELOPMENT/COPYING), [application licence](MAIN_DEVELOPMENT/FTRS_LICENSE.txt), and [release and dependency notices](MAIN_DEVELOPMENT/RELEASE_NOTICES.txt). Third-party materials retain their respective rights and terms. Original Linux Tux mascot created by Larry Ewing using GIMP. Project artwork concepts by Garth Kay-Hards with AI-assisted illustration. FTRS is independent of the named genealogy and operating-system vendors.
 
-Constructive feedback and contributions are welcome. Please report issues with fictional or anonymised examples; do not upload private family trees or credentials. See [privacy guidance](PRIVACY.md). Public build automation, code signing and complete release packages are planned; no SignPath approval is claimed.
+Constructive feedback and contributions are welcome. Please report issues with fictional or anonymised examples; do not upload private family trees or credentials. See [privacy guidance](PRIVACY.md). Public build verification is available; code signing and complete release packages are planned; no SignPath approval is claimed.

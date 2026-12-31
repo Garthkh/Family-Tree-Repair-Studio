@@ -9,7 +9,7 @@ __pycache__/
 *.db
 *.sqlite*
 *.xlsx
-!templates/FTRS_Research_Spreadsheet_Template.xlsx
+!MAIN_DEVELOPMENT/FTRS_Research_Template.xlsx
 *.exe
 *.dll
 *.jar

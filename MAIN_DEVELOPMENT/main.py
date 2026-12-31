@@ -1,8 +1,8 @@
-"""Family Tree Repair Project — REV011A3Q10X."""
+"""Family Tree Repair Project — REV011A3Q10Y2B."""
 import sys
 from pathlib import Path
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
+from PySide6.QtCore import Qt, QSize
+from PySide6.QtGui import QPixmap, QIcon
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFileDialog, QTableWidget, QTableWidgetItem, QMessageBox,
     QHeaderView, QAbstractItemView)
@@ -11,11 +11,10 @@ from legacy_database import inspect_database as inspect_legacy
 from tree_model import TreeModel
 from repair_focal_view import RepairTreeView
 from repair_workspace import RepairWorkspace
-from PySide6.QtWidgets import QTabWidget, QCheckBox
+from PySide6.QtWidgets import QTabBar, QStackedWidget, QCheckBox
 from safety_information import show_safety, colour_button
-from save_format_ui import switch_icon
+from PySide6.QtWidgets import QToolButton
 from responsive_layout import compact_screen, compact_layout, fit_initial_window, scrollable_page, compact_button
-from PySide6.QtWidgets import QSizePolicy
 from ftrs_theme import apply_theme
 
 class Inspector(QWidget):
@@ -24,15 +23,17 @@ class Inspector(QWidget):
         self.setObjectName("FTRSInspector")
         self.setAutoFillBackground(True)
         self.welcome = welcome
-        self.setWindowTitle('Family Tree Repair Studio — REV011A3Q10X')
+        self.setWindowTitle('Family Tree Repair Studio — REV011A3Q10Y2B')
         self._compact_ui = compact_screen(self)
         if not self._compact_ui: self.resize(850, 650)
         layout = QVBoxLayout(self)
-        if self._compact_ui: compact_layout(layout, 4, 3)
+        compact_layout(layout, 4, 3)
         title = QLabel('Family Tree Repair Studio')
         title.setStyleSheet('font-size: 17px; font-weight: bold;')
         header = QHBoxLayout()
+        header.setSpacing(6)
         details = QVBoxLayout()
+        self.header_details = details
         header.addLayout(details, 1)
         details.setSpacing(0 if self._compact_ui else 2)
         if self._compact_ui:
@@ -52,42 +53,65 @@ class Inspector(QWidget):
             top_details.addWidget(self.summary, 1)
         else:
             details.addWidget(self.summary)
+        # Gen-Y1A: primary actions share the existing header, not a bottom row.
+        save = QToolButton(self)
+        save.setText('SAVE / EXPORT…')
+        art = QPixmap(str(Path(__file__).resolve().parent / 'FTRS_TUX_Direction_Switch.png'))
+        if not art.isNull():
+            w, h = art.width(), art.height()
+            mascot = art.copy(int(w*.25), 0, int(w*.45), int(h*.64))
+            save.setIcon(QIcon(mascot))
+            save.setIconSize(QSize(44, 42))
+        save.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        save.setToolTip('Save or export a new RootsMagic, Legacy or GEDCOM file from WS1, WS2 or Sandbox')
+        save.clicked.connect(self.save_repaired)
+        self.save_button = save
+        save.setEnabled(False)
+        close = QPushButton('CLOSE\nDATABASE', self)
+        close.setToolTip('Close the active database and return to Welcome')
+        close.clicked.connect(self.return_to_welcome)
+        self.close_button = close
+        self.blank_environment = False
+        for control, colour in ((save, 'green'), (close, 'blue')):
+            colour_button(control, colour)
+            if control is save:
+                control.setStyleSheet(control.styleSheet().replace('QPushButton', 'QToolButton'))
+            control.setStyleSheet(control.styleSheet() + ' ' + control.metaObject().className() + ' { padding: 2px 5px; }')
+            control.setMinimumSize(118, 68)
+            control.setMaximumHeight(76)
+            header.addWidget(control, 0, Qt.AlignmentFlag.AlignVCenter)
+        # Gen-Y1B: share the header with the tabs and live workspace status.
+        # Reclaim their old rows for the larger family logo, rather than
+        # adding a new full-width band above the workspaces.
+        self.tab_bar = QTabBar(self)
+        self.tab_bar.setExpanding(False)
+        self.tab_bar.setDrawBase(False)
+        details.addWidget(self.tab_bar, 0, Qt.AlignmentFlag.AlignLeft)
+        self.workspace_status = None
+        self.repair_page = None
+        header.addSpacing(16 if self._compact_ui else 30)
         logo = QLabel()
         pixmap = QPixmap(str(Path(__file__).resolve().parent / "TUX Family Tree Repair Studio.png"))
         if not pixmap.isNull():
-            logo.setPixmap(pixmap.scaled(200, 48 if self._compact_ui else 76, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-            header.addWidget(logo, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            logo.setPixmap(pixmap.scaled(240 if self._compact_ui else 330, 92 if self._compact_ui else 122, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            header.addWidget(logo, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom)
         layout.addLayout(header)
         self.table = QTableWidget(0, 2)
         self.table.setHorizontalHeaderLabels(['Database table', 'Records'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.tabs = QTabWidget()
-        self.tabs.addTab(self.table, "Database Inspector")
+        self.tabs = QStackedWidget(self)
+        self.tabs.addWidget(self.table)
+        self.tab_bar.addTab("Database Inspector")
+        self.tab_bar.currentChanged.connect(self.tabs.setCurrentIndex)
+        self.tabs.currentChanged.connect(self._page_changed)
         layout.addWidget(self.tabs, 1)
-        save = QPushButton('SAVE / EXPORT…')
-        switch_icon(save)
-        save.setToolTip('Save or export a new RootsMagic, Legacy or GEDCOM file from WS1, WS2 or Sandbox')
-        save.clicked.connect(self.save_repaired)
-        self.save_button = save
-        save.setEnabled(False)
-        button = QPushButton('Close database')
-        button.clicked.connect(self.return_to_welcome)
-        row = QHBoxLayout()
-        row.addStretch()
-        for control, colour, width in ((save, 'green', 240), (button, 'blue', 180)):
-            colour_button(control, colour)
-            if self._compact_ui:
-                compact_button(control)
-                control.setMinimumHeight(max(32, control.sizeHint().height()))
-                control.setMaximumWidth(max(width, control.sizeHint().width()))
-                control.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-                row.addWidget(control, 1)
-            else:
-                control.setFixedSize(width, 40)
-                row.addWidget(control)
-        row.addStretch()
-        layout.addLayout(row)
+
+    def _page_changed(self, index):
+        if self.tab_bar.count() == self.tabs.count() and self.tab_bar.currentIndex() != index:
+            self.tab_bar.setCurrentIndex(index)
+        if self.workspace_status is not None:
+            self.workspace_status.setVisible(self.tabs.currentWidget() is self.repair_page)
 
     def save_repaired(self):
         if hasattr(self, 'repair'):
@@ -98,6 +122,15 @@ class Inspector(QWidget):
         self.close()
 
     def closeEvent(self, event):
+        if self.blank_environment and hasattr(self, 'repair'):
+            w = self.repair
+            if w.model.people or (w.ws2_model is not None and w.ws2_model.people) or w.board.records:
+                answer = QMessageBox.question(self, 'Close research environment',
+                    'Close this research environment? Any work not saved or exported will be lost. To keep it, cancel and use SAVE / EXPORT first.',
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+                if answer != QMessageBox.StandardButton.Yes:
+                    event.ignore()
+                    return
         self.clear()
         self.welcome.reset_selection()
         self.welcome.showNormal()
@@ -112,10 +145,69 @@ class Inspector(QWidget):
         self.summary.clear()
         self.save_button.setEnabled(False)
         self.table.setRowCount(0)
-        while self.tabs.count() > 1:
-            widget = self.tabs.widget(0)
-            self.tabs.removeTab(0)
-            widget.deleteLater()
+        if self.workspace_status is not None:
+            self.header_details.removeWidget(self.workspace_status)
+            self.workspace_status.hide()
+            self.workspace_status.deleteLater()
+            self.workspace_status = None
+        self.repair_page = None
+        self.tab_bar.blockSignals(True)
+        try:
+            while self.tabs.count() > 1:
+                widget = self.tabs.widget(0)
+                self.tabs.removeWidget(widget)
+                self.tab_bar.removeTab(0)
+                widget.deleteLater()
+        finally:
+            self.tab_bar.blockSignals(False)
+        self.tab_bar.setCurrentIndex(0)
+
+    def _install_workspace(self, repair, viewer):
+        self.clear()
+        self.repair = repair
+        # SAVE opens the output chooser in every workspace mode. Native
+        # eligibility is checked at the moment of saving.
+        self.save_button.setEnabled(True)
+        # Move the original live label, not a copy: every existing repair
+        # and transfer status update continues to reach the user.
+        repair.layout().removeWidget(repair.status)
+        self.workspace_status = repair.status
+        self.header_details.addWidget(self.workspace_status)
+        self.repair_page = scrollable_page(repair) if self._compact_ui else repair
+        self.tab_bar.blockSignals(True)
+        try:
+            self.tabs.insertWidget(0, viewer)
+            self.tab_bar.insertTab(0, "Family Tree")
+            self.tabs.insertWidget(1, self.repair_page)
+            self.tab_bar.insertTab(1, "Repair Workspace")
+        finally:
+            self.tab_bar.blockSignals(False)
+        self.tab_bar.setCurrentIndex(1)
+        self.tabs.setCurrentIndex(1)
+        self._page_changed(1)
+    def open_blank_environment(self):
+        """Create independent working models without opening or writing any database."""
+        try:
+            model = TreeModel.empty()
+            viewer = RepairTreeView(model)
+            viewer.enable_ws2_overview('Show all trees', local_transfer=False)
+            repair = RepairWorkspace(model)
+            repair.refresh_external = viewer.refresh_model
+            repair.new_ws2()
+            repair.set_mode('sandbox')
+            viewer.open_initial_tree()
+            repair.source.open_initial_tree()
+            repair.status.setText('Blank research environment — Sandbox and two independent empty workspaces. Save / Export when ready.')
+        except Exception as exc:
+            QMessageBox.warning(self.welcome, 'Cannot open research environment', str(exc))
+            return False
+        self._install_workspace(repair, viewer)
+        self.blank_environment = True
+        self.close_button.setText('CLOSE\nWORKSPACE')
+        self.close_button.setToolTip('Close research environment and return to Welcome')
+        self.path.setText('BLANK RESEARCH ENVIRONMENT — No input database')
+        self.summary.setText('WS1 and WS2 started empty; Sandbox is independent. No original file is open.')
+        return True
 
     def open_database(self, filename=None):
         if not isinstance(filename, str):
@@ -134,14 +226,7 @@ class Inspector(QWidget):
         except Exception as exc:
             QMessageBox.warning(self.welcome, 'Cannot inspect database', str(exc))
             return False
-        self.clear()
-        self.repair = repair
-        # SAVE opens the output chooser in every workspace mode. Native
-        # eligibility is checked at the moment of saving.
-        self.save_button.setEnabled(True)
-        self.tabs.insertTab(0, viewer, "Family Tree")
-        self.tabs.insertTab(1, scrollable_page(repair) if self._compact_ui else repair, "Repair Workspace")
-        self.tabs.setCurrentIndex(1)
+        self._install_workspace(repair, viewer)
         self.path.setText("ACTIVE REPAIR DATABASE — " + ("GEDCOM — " if gedcom else "Legacy — " if legacy else "RootsMagic — ") + filename)
         fields = [('People','PersonTable'), ('Families','FamilyTable'), ('Sources','SourceTable'), ('Citations','CitationTable'), ('Media','MultimediaTable')]
         if gedcom:
@@ -165,7 +250,7 @@ class Welcome(QWidget):
         super().__init__()
         self.setObjectName("FTRSWelcome")
         self.setAutoFillBackground(True)
-        self.setWindowTitle('Family Tree Repair Studio — REV011A3Q10X')
+        self.setWindowTitle('Family Tree Repair Studio — REV011A3Q10Y2B')
         self.filename = None
         compact = compact_screen(self)
         if compact:
@@ -230,6 +315,12 @@ class Welcome(QWidget):
             layout.addLayout(choices)
         else:
             layout.addWidget(self.gedcom_button,0,Qt.AlignmentFlag.AlignHCenter)
+        blank = QPushButton('Open Blank Research Environment')
+        colour_button(blank, 'green')
+        blank.setMinimumHeight(40)
+        blank.setToolTip('Start in Sandbox without selecting a database or GEDCOM. WS1 and WS2 begin empty and independent.')
+        blank.clicked.connect(self.proceed_blank)
+        layout.addWidget(blank, 0, Qt.AlignmentFlag.AlignHCenter)
         buttons=QHBoxLayout()
         buttons.addStretch()
         self.next=QPushButton('Continue')
@@ -240,7 +331,7 @@ class Welcome(QWidget):
         about_button=QPushButton('ABOUT…')
         about_button.setToolTip('About Family Tree Repair Studio, supported formats and acknowledgements')
         from about_ftrs import show_about
-        about_button.clicked.connect(lambda: show_about(self, 'REV011A3Q10X'))
+        about_button.clicked.connect(lambda: show_about(self, 'REV011A3Q10Y2B'))
         colour_button(about_button, 'blue')
         colour_button(self.next, 'green')
         colour_button(exit_button, 'blue')
@@ -281,6 +372,17 @@ class Welcome(QWidget):
             self.selected.setText(f'Selected database: {kind}\n{path.name}\n{path.parent}')
             self.selected.setStyleSheet('font-weight: bold;')
             self.next.setEnabled(True)
+    def proceed_blank(self):
+        self.reset_selection()
+        self.inspector = Inspector(self)
+        if self.inspector.open_blank_environment():
+            if self.inspector._compact_ui: fit_initial_window(self.inspector)
+            self.inspector.showMaximized()
+            self.hide()
+        else:
+            self.inspector.deleteLater()
+            self.inspector = None
+
     def proceed(self):
         if not self.filename or not self.backup_confirm.isChecked():
             return

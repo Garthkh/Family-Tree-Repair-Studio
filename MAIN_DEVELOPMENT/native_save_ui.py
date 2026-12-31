@@ -22,9 +22,11 @@ def new_path(parent,source,ext,label):
 def save_dialog(inspector):
     from native_creation import create_native, project, LIMITATION, save_unchanged, bundled_template
     workspace=inspector.repair
-    source=Path(inspector.welcome.filename)
+    source_name = inspector.welcome.filename
+    source = Path(source_name) if source_name else None
+    default_dir = source.parent if source is not None else Path.home()
     sides=['WS1','WS2','Sandbox']; default=2 if workspace.mode=='sandbox' else 0
-    ext=choose_format(inspector,source.suffix.lower())
+    ext=choose_format(inspector,source.suffix.lower() if source is not None else "")
     if not ext: return
     side,ok=QInputDialog.getItem(inspector,'SAVE / EXPORT — source','Save from which workspace?',sides,default,False)
     if not ok: return
@@ -72,7 +74,7 @@ def save_dialog(inspector):
         template=bundled_template(ext)
         note+='\n\nFTRS will use its verified internal '+name+' template. Continue with the new native tree?'
         if not ask(inspector,'Confirm new native tree',note): return
-        target=new_path(inspector,source.parent/('FTRS_'+side+'_TEST'+ext),ext,name)
+        target=new_path(inspector,default_dir/('FTRS_'+side+'_TEST'+ext),ext,name)
         if not target: return
         create_native(template,target,projection)
         index_note = ('\nVerify indexes in RootsMagic; the internal template has two pre-existing index warnings under FTRS’s approximate collation.' if ext=='.rmtree' else '')

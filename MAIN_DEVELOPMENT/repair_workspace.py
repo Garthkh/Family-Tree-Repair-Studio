@@ -20,16 +20,17 @@ class RepairWorkspace(QWidget):
         self.source_family = None
         self.refresh_external = lambda: None
         layout=QVBoxLayout(self)
-        compact_ui = compact_screen(self)
+        # Gen-Y1A: compact workspace chrome on all platforms and screen sizes.
+        compact_ui = True
         if compact_ui: compact_layout(layout, 3, 4)
         self.status=QLabel('Select a parental connection in either tree. No database changes.'); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.mode = 'repair'
-        mode_row = QHBoxLayout()
+        mode_row = QHBoxLayout(); mode_row.setSpacing(3)
         self.mode_buttons = {}
         for key, title in [('repair','Repair Mode'), ('sandbox','Sandbox Mode')]:
             button = QPushButton(title)
-            button.setStyleSheet('QPushButton { background-color: #e4e7eb; color: #26323c; border: 2px solid #9ca5ad; border-radius: 5px; font-weight: bold; padding: 4px 8px; } QPushButton:hover:!checked { background-color: #f2f4f6; } QPushButton:checked, QPushButton:checked:hover, QPushButton:checked:pressed { background-color: #204f79; color: white; border: 3px solid #e5b83d; } QPushButton:focus:!checked { border: 2px solid #3975a8; }')
-            button.setMinimumHeight(32 if compact_ui else 40)
+            button.setStyleSheet('QPushButton { background-color: #e4e7eb; color: #26323c; border: 2px solid #9ca5ad; border-radius: 5px; font-weight: bold; padding: 2px 6px; } QPushButton:hover:!checked { background-color: #f2f4f6; } QPushButton:checked, QPushButton:checked:hover, QPushButton:checked:pressed { background-color: #204f79; color: white; border: 3px solid #e5b83d; } QPushButton:focus:!checked { border: 2px solid #3975a8; }')
+            button.setMinimumHeight(28)
             button.setCheckable(True)
             button.clicked.connect(lambda checked=False, k=key: self.set_mode(k))
             self.mode_buttons[key] = button
@@ -83,16 +84,20 @@ class RepairWorkspace(QWidget):
         research_row = QHBoxLayout(research_controls)
         research_row.setContentsMargins(0,0,0,0)
         if compact_ui: research_row.setSpacing(3)
-        self.import_research = QPushButton('Import research spreadsheet…')
+        self.import_research = QPushButton('Import spreadsheet…')
+        self.import_research.setToolTip('Import research spreadsheet (.xlsx)')
         self.import_research.clicked.connect(lambda: __import__('research_ui').open_research(self))
         self.select_research = QPushButton('Research groups…')
         self.select_research.clicked.connect(lambda: __import__('research_ui').show_groups(self))
         self.select_research.setEnabled(False)
-        self.open_sandbox_db = QPushButton('Open Database or GEDCOM…')
+        self.open_sandbox_db = QPushButton('Open database / GEDCOM…')
         self.open_sandbox_db.clicked.connect(self.board.open_db)
         self.open_sandbox_db.setToolTip('Open RootsMagic (.rmtree), Legacy (.fdb) or GEDCOM (.ged) in Sandbox.')
-        for button in (self.import_research, self.open_sandbox_db, self.select_research):
-            colour_button(button, 'blue'); button.setMinimumHeight(32 if compact_ui else 40)
+        self.create_template = QPushButton('Create template…')
+        self.create_template.setToolTip('Save a blank FTRS Research Spreadsheet Template (.xlsx) to a location you choose')
+        self.create_template.clicked.connect(lambda: __import__('research_template').save_template_dialog(self))
+        for button in (self.import_research, self.open_sandbox_db, self.select_research, self.create_template):
+            colour_button(button, 'blue'); button.setMinimumHeight(26)
             if compact_ui: compact_button(button)
             research_row.addWidget(button)
         column.addWidget(research_controls)
@@ -143,7 +148,11 @@ class RepairWorkspace(QWidget):
             else:
                 button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
                 button.setFixedHeight(28)
-            row.addWidget(button, 1)
+            if title in ('↶', '↷'):
+                button.setFixedSize(28, 28)
+                row.addWidget(button)
+            else:
+                row.addWidget(button, 1)
             return button
         for side, panel in enumerate((self.ws1_controls, self.ws2_controls)):
             column = QVBoxLayout(panel); column.setContentsMargins(0,0,0,0); column.setSpacing(2)
@@ -191,7 +200,7 @@ class RepairWorkspace(QWidget):
         self.details.setEnabled(True)
         if mode == 'sandbox':
             self.destination.select_link = self.destination.inspect_connection
-            self.status.setText('Sandbox — independent construction. Workspace 2 remains visible; repair controls are available in Repair Mode.')
+            self.status.setText('Sandbox — build independently. WS2 stays visible; repair controls in Repair Mode.')
         else:
             self.destination.select_link = lambda key: self.select(key, 1)
             self.destination.selection_state = (None,set()) if independent else (self.key,self.people)
@@ -429,10 +438,7 @@ class RepairWorkspace(QWidget):
 
     def new_ws2(self):
         from tree_model import TreeModel
-        model = TreeModel.__new__(TreeModel)
-        for field in ('people', 'names', 'name_parts', 'sort_keys', 'families', 'children', 'profile_places'):
-            setattr(model, field, {})
-        self._replace_ws2(model, 'New empty WS2')
+        self._replace_ws2(TreeModel.empty(), 'New empty WS2')
 
     def restore_shared_ws2(self):
         if self.ws2_model is None:

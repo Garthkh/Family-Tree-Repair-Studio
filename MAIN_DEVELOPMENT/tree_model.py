@@ -5,6 +5,14 @@ from contextlib import closing
 from sqlite_paths import sqlite_readonly_uri
 
 class TreeModel:
+    @classmethod
+    def empty(cls):
+        """A source-free working tree; no dummy file or native provenance."""
+        model = cls.__new__(cls)
+        for field in ('people', 'names', 'name_parts', 'sort_keys', 'families', 'children', 'profile_places', 'transferred_records'):
+            setattr(model, field, {})
+        return model
+
     def __init__(self, filename):
         self.source_filename = str(Path(filename).resolve(strict=True))
         self.source_fingerprint = hashlib.sha256(Path(filename).read_bytes()).hexdigest()

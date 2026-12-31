@@ -117,11 +117,10 @@ class FocusView(QGraphicsView):
             painter.save()
             painter.resetTransform()
             viewport=QRectF(self.viewport().rect())
-            scale=max(viewport.width()/self.beach.width(),viewport.height()/self.beach.height())
-            w,h=self.beach.width()*scale,self.beach.height()*scale
+            # Fit the entire artwork to the visible viewport, not the scene.
             painter.setOpacity(1.0)
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-            painter.drawPixmap(QRectF((viewport.width()-w)/2,(viewport.height()-h)/2,w,h),self.beach,QRectF(self.beach.rect()))
+            painter.drawPixmap(viewport,self.beach,QRectF(self.beach.rect()))
             painter.restore()
 
     def ensure_working_space(self, center=None):
@@ -153,6 +152,7 @@ class FocusView(QGraphicsView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.ensure_working_space()
+        self.viewport().update()
 
     def wheelEvent(self, event):
         current = self.transform().m11()

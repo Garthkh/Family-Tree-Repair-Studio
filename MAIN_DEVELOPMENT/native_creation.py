@@ -23,7 +23,7 @@ def require(ok,msg):
 
 def digest(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
-# Exact genuine templates supplied for development; used for development testing.
+# Exact genuine templates supplied by Garth; used for development testing.
 TEMPLATE_HASHES = {'.rmtree': '5af6566e3d19c76d66dd0278d4ae4bf17f93da45cf5ebc2de77841835402fc68', '.fdb': '6d5d787131bf1ee06f1c07387c224a84262cb321dcbe2665cd819838fda06e28'}
 
 def bundled_template(ext):

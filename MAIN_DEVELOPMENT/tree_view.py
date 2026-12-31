@@ -112,9 +112,9 @@ class TreeView(QWidget):
         controls.addWidget(QLabel('Below:')); self.below=QSpinBox(); self.below.setRange(0,50); self.below.setValue(2); controls.addWidget(self.below)
         self.all_desc=QCheckBox('All descendants'); controls.addWidget(self.all_desc); controls.addStretch()
         self.above.valueChanged.connect(self.redraw); self.below.valueChanged.connect(self.redraw); self.all_desc.toggled.connect(self.redraw)
-        buttons=QHBoxLayout(); r.addLayout(buttons); buttons.addStretch()
+        buttons=QHBoxLayout(); buttons.setSpacing(3); r.addLayout(buttons); buttons.addStretch()
         for label,fn in [('Zoom +',lambda:self.view.zoom(1.15)),('Zoom −',lambda:self.view.zoom(1/1.15)),('Fit tree',self.fit),('Return to focal',self.return_focal)]:
-            b=QPushButton(label); b.setMinimumHeight(40); b.setMaximumWidth(140); b.clicked.connect(fn); buttons.addWidget(b)
+            b=QPushButton(label); b.setMinimumHeight(26); b.setMaximumWidth(140); b.clicked.connect(fn); buttons.addWidget(b)
         buttons.addStretch()
         self.given.textChanged.connect(self.refresh); self.surname.textChanged.connect(self.refresh); self.results.itemClicked.connect(lambda item:self.show_person(item.data(Qt.ItemDataRole.UserRole))); self.refresh()
     # REV010C1 — INDEPENDENT WS2 ALL-TREES OVERVIEW (display only).
@@ -123,7 +123,7 @@ class TreeView(QWidget):
         self._local_transfer_enabled = local_transfer
         self._overview_label = label
         button=QPushButton(label)
-        button.setStyleSheet('background:#205b91;color:white;font-weight:bold;padding:6px;')
+        button.setStyleSheet('background:#205b91;color:white;font-weight:bold;padding:3px;')
         button.clicked.connect(self.open_all_trees)
         self.layout().addWidget(button)
 

@@ -6,8 +6,8 @@ FTRS is independently developed, inspired by the Ubuntu community.
 On 29 December 2026, Garth Kay-Hards selected the Inkscape-style
 open-source model: GNU GPL version 3 or (at the recipient's option) any
 later version (GPL-3.0-or-later) for FTRS's own application code.
-The project is open to the genealogy community; the GPL permits
-recipients to share and modify the program under its terms.
+Initial distribution is to Jackie and other Hards family members; the
+GPL permits recipients to share and modify the program under its terms.
 No family-only or non-commercial restriction is imposed on GPL rights.
 No public repository is required. Provide matching complete corresponding
 source and build/installation scripts with the binary, or use another

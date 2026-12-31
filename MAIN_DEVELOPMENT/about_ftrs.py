@@ -23,12 +23,14 @@ def about_html(revision):
     Proudly developed on Linux. Created for everyone.</p>
     <h3>Free and open-source software</h3>
     <p>Family Tree Repair Studio application code is released under the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation (GPL-3.0-or-later).</p>
-    <p>Free to use, study, modify and share under the licence. Developed for the genealogy community. Provided without warranty, to the extent permitted by law.</p>
+    <p>Free to use, study, modify and share under the licence. Developed for the Hards family and the wider genealogy community. Provided without warranty, to the extent permitted by law.</p>
     <p>The full licence is available through the GPL licence button. The corresponding source and build instructions must accompany the executable distribution or be made available by another method permitted by the GPL. Third-party components and assets retain their respective terms.</p>
     <h3>Supported genealogy formats</h3>
     <table cellspacing="5" cellpadding="3" width="100%">{rows}</table>
     <h3>Platforms and testing</h3>
     <p>Developed on Ubuntu. The Q10R Windows 64-bit executable has launched successfully on a physical Windows laptop. Native Legacy 10 output was verified on Windows inside VirtualBox. Q10S RootsMagic network opening was reported successful. Q10U Ubuntu testing verified Sandbox multi-tree display, manual repositioning, Legacy creation and structural re-import of 677 profiles. Windows Legacy operations, native application acceptance of this output, installer and macOS acceptance remain outstanding.</p>
+    <h3>Research without an existing database</h3>
+    <p>Use Open Blank Research Environment on Welcome to start directly in Sandbox, with empty independent WS1 and WS2. Use Create template… in Sandbox to save the blank Excel research workbook. It supports manual or AI-assisted transcription of handwritten and printed pedigrees, scanned charts, Word/Excel family trees and inherited research. Keep the exact headings, assign unique text Profile IDs, use known parent IDs only, and review every connection against the original evidence. Never invent missing facts or relationships; protect living-person information. Both original and Gen-Y column orders are accepted. Use the Profiles sheet for parental IDs; other relationship types may be recorded in Research Notes and reviewed manually in Sandbox.</p>
     <h3>Important limitations</h3>
     <p>Always work on a backed-up copy, never your master database. Native repair copies retain their existing scope restrictions. New native databases and GEDCOM exports have limited field coverage; sources, citations, notes, media and supplementary facts may not be preserved. Verify output in your genealogy application before relying on it.</p>
     <h3>Acknowledgements</h3>

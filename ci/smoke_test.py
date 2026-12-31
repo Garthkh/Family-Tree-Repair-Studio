@@ -9,7 +9,8 @@ SOURCE = ROOT / 'MAIN_DEVELOPMENT'
 sys.path.insert(0, str(SOURCE))
 
 from tree_model import TreeModel
-from research_import import HEADERS, load_profiles
+from research_layout_adapter import GEN_Y_HEADERS, read_research
+from research_template import write_template
 from openpyxl import load_workbook
 
 GEDCOM = '''0 HEAD
@@ -37,14 +38,18 @@ def require(condition, message):
 
 
 def main():
-    template = ROOT / 'templates' / 'FTRS_Research_Spreadsheet_Template.xlsx'
+    template = SOURCE / 'FTRS_Research_Template.xlsx'
     workbook = load_workbook(template, read_only=True, data_only=True)
     try:
         headers = tuple(next(iter(workbook['Profiles'].values)))
-        require(headers == HEADERS and len(headers) == 17, 'Spreadsheet headers differ from importer')
+        require(headers == GEN_Y_HEADERS and len(headers) == 17, 'Spreadsheet headers differ from importer')
     finally:
         workbook.close()
-    load_profiles(template)
+    groups, warnings = read_research(template)
+    require(not groups and not warnings, 'Blank workbook must contain no research records')
+    with tempfile.TemporaryDirectory() as td:
+        generated=write_template(Path(td)/template.name)
+        require(generated.read_bytes()==template.read_bytes(), 'Generated workbook differs from canonical template')
     print('Research spreadsheet: exact 17 headings and blank input accepted')
     with tempfile.TemporaryDirectory(prefix='ftrs-ci-') as folder:
         source = Path(folder) / 'fictional.ged'

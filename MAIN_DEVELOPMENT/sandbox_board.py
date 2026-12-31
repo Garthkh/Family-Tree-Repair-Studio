@@ -92,13 +92,15 @@ class SandboxView(QGraphicsView):
             painter.save()
             painter.resetTransform()
             viewport=QRectF(self.viewport().rect())
-            scale=max(viewport.width()/self.beach.width(),viewport.height()/self.beach.height())
-            w,h=self.beach.width()*scale,self.beach.height()*scale
-            target=QRectF((viewport.width()-w)/2,(viewport.height()-h)/2,w,h)
+            # Fit the entire artwork to the visible viewport, not the scene.
             painter.setOpacity(1.0)
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-            painter.drawPixmap(target,self.beach,QRectF(self.beach.rect()))
+            painter.drawPixmap(viewport,self.beach,QRectF(self.beach.rect()))
             painter.restore()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.viewport().update()
 
     def expand_bounds(self):
         scale=max(self.transform().m11(),0.001)
@@ -179,7 +181,7 @@ class SandboxBoard(QWidget):
     def __init__(self,parent=None):
         super().__init__(parent); self.records={}; self.links=set(); self.cards={}; self.edges=[]; self.history=[]; self.redo_history=[]; self.drag_before=None; self.rendering=False; self.moving=False
         self._focus_active=False; self._focus_source=None; self._deferred_database=None; self._edit_buttons=[]; self._edit_rows=[]
-        self._compact_chrome = compact_screen(self)
+        self._compact_chrome = True  # Gen-Y1A: compact chrome on every screen
         self.setStyleSheet('SandboxBoard {background:#f7ebd0;}'); layout=QVBoxLayout(self); self.heading=QLabel('SANDBOX | Empty drawing board'); self.heading.setStyleSheet('background:#65451d;color:white;font-weight:bold;padding:%dpx' % (3 if self._compact_chrome else 8)); layout.addWidget(self.heading)
         if self._compact_chrome: compact_layout(layout, 3, 3)
         banner=QHBoxLayout(); self.mascot=QLabel(); self._mascot_pixmap=QPixmap(str(Path(__file__).with_name('ArchiTUX.png'))); self._resize_mascot(40 if self._compact_chrome else 75); banner.addWidget(self.mascot); self.banner_title=QLabel('The ArchiTUX’s Sandbox — Proudly developed on Linux'); self.banner_title.setWordWrap(True); banner.addWidget(self.banner_title,1)
@@ -214,11 +216,11 @@ class SandboxBoard(QWidget):
             if self._compact_chrome: row.setSpacing(3)
             layout.addWidget(row_widget); self._edit_rows.append(row_widget)
             for label,fn in actions:
-                b=QPushButton(label); b.setMinimumHeight(30 if self._compact_chrome else 36); b.clicked.connect(fn); row.addWidget(b); self._edit_buttons.append(b)
+                b=QPushButton(label); b.setMinimumHeight(26); b.clicked.connect(fn); row.addWidget(b); self._edit_buttons.append(b)
                 colour_button(b, 'amber' if label in ('↶','↷') else 'red' if label.startswith('Delete') else 'green' if label in ('Create profiles','Attach','Move branch','Complete move') else 'blue')
                 if self._compact_chrome: compact_button(b)
                 if label in ('↶','↷'):
-                    b.setFixedWidth(40 if self._compact_chrome else 44); font=b.font(); font.setPixelSize(24); font.setBold(True); b.setFont(font)
+                    b.setFixedSize(28,28); font=b.font(); font.setPixelSize(18); font.setBold(True); b.setFont(font); b.setToolTip('Undo' if label=='↶' else 'Redo')
                     if label=='↶': self.undo_button=b
                     else: self.redo_button=b
         self.undo_shortcut=QShortcut(QKeySequence('Ctrl+Z'),self); self.undo_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut); self.undo_shortcut.activated.connect(self.undo)
